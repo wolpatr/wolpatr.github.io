@@ -27,6 +27,7 @@ theme:
 extra_css:
   - stylesheets/portfolio.css
   - stylesheets/editorial.css
+  - stylesheets/interactions.css
 
 extra_javascript:
   - javascripts/portfolio.js
