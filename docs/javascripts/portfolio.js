@@ -150,6 +150,10 @@
       return button;
     });
 
+    var steps = Array.prototype.slice.call(
+      root.querySelectorAll("[data-pf-timeline-step]")
+    );
+
     function select(index, shouldScroll) {
       if (index < 0) {
         index = 0;
@@ -166,6 +170,11 @@
       entries.forEach(function (entry, position) {
         entry.classList.toggle("is-current", position === current);
       });
+      steps.forEach(function (button) {
+        var target = current + Number(button.getAttribute("data-pf-timeline-step"));
+        var atEnd = target < 0 || target >= entries.length;
+        button.setAttribute("aria-disabled", atEnd ? "true" : "false");
+      });
       if (status) {
         status.textContent =
           "Entry " + (current + 1) + " of " + entries.length + ": " + entries[current].getAttribute("data-date");
@@ -175,13 +184,14 @@
       }
     }
 
-    Array.prototype.slice
-      .call(root.querySelectorAll("[data-pf-timeline-step]"))
-      .forEach(function (button) {
-        button.addEventListener("click", function () {
-          select(current + Number(button.getAttribute("data-pf-timeline-step")), true);
-        });
+    steps.forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (button.getAttribute("aria-disabled") === "true") {
+          return;
+        }
+        select(current + Number(button.getAttribute("data-pf-timeline-step")), true);
       });
+    });
 
     dates.addEventListener("keydown", function (event) {
       if (event.key === "ArrowLeft") {
