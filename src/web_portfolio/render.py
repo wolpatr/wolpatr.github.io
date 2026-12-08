@@ -138,7 +138,7 @@ def _link_list(project: Project, *, page_link: bool = False) -> str:
     return '<div class="pf-actions">' + "".join(actions) + "</div>"
 
 
-def project_card(progress: Progress, project: Project, visuals: Mapping, *, topic_id: str | None = None) -> str:
+def project_card(progress: Progress, project: Project, visuals: Mapping, *, topic_id: str) -> str:
     entry = _repo_entry(visuals, project)
     topics = " ".join(project.topics)
     topic_chips = "".join(topic_chip(progress, topic_id) for topic_id in project.topics)
@@ -146,7 +146,7 @@ def project_card(progress: Progress, project: Project, visuals: Mapping, *, topi
     language_text = ", ".join(languages) if languages else "no language data yet"
     commits = entry.get("commits_4w")
     commits_text = "no data yet" if commits is None else f"{commits} commits in the last 4 weeks"
-    card_id = f"project-{project.slug}" + (f"-{topic_id}" if topic_id else "")
+    card_id = f"project-{project.slug}-{topic_id}"
     return (
         f'<article class="pf-project" id="{esc_attr(card_id)}" '
         f'data-pf-project data-slug="{esc_attr(project.slug)}" data-topics="{esc_attr(topics)}">'
@@ -178,20 +178,14 @@ def _topic_group(
     topic: Topic,
     projects: list[Project],
     visuals: Mapping,
-    *,
-    kind: str,
 ) -> str:
     if not projects:
         return ""
     hue = topic_hue(progress, topic.id)
-    cards = "".join(
-        project_card(progress, project, visuals, topic_id=topic.id) if kind == "projects" else ""
-        for project in projects
-    )
+    cards = "".join(project_card(progress, project, visuals, topic_id=topic.id) for project in projects)
     count = len(projects)
-    group_attr = "data-pf-project-group" if kind == "projects" else "data-pf-cap-group"
     return (
-        f'<section class="pf-topic-group" {group_attr} data-topic-group="{esc_attr(topic.id)}" '
+        f'<section class="pf-topic-group" data-pf-project-group data-topic-group="{esc_attr(topic.id)}" '
         f'style="--pf-topic-hue: {hue}">'
         f'<header class="pf-group-head">'
         f'<h3><span class="pf-topic-dot" aria-hidden="true"></span>{esc(topic.name)}</h3>'
@@ -343,7 +337,7 @@ def _timeline(now_entries: list[NowEntry]) -> str:
 
 def render_index(progress: Progress, visuals: Mapping, now_entries: list[NowEntry]) -> str:
     project_groups = "".join(
-        _topic_group(progress, topic, progress.projects_for_topic(topic.id), visuals, kind="projects")
+        _topic_group(progress, topic, progress.projects_for_topic(topic.id), visuals)
         for topic in progress.topics
     )
     capability_groups = "".join(_capability_group(progress, topic, visuals) for topic in progress.topics)
