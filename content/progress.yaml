@@ -1,9 +1,10 @@
-# THE hand-maintained content file (see spec §3): curated lineup, declared
-# statuses + percentages, one-liners. All fields are hand-updated and truthed
-# whenever edited. Scraped proof signals live in content/visuals.json.
+# THE hand-maintained content file (see spec §3): expertise topics, curated
+# projects grouped under them, declared capabilities backed by those projects,
+# declared statuses + percentages, one-liners. All fields are hand-updated and
+# truthed whenever edited. Scraped proof signals live in content/visuals.json.
 site:
   title: "Patrick Wolf"
-  tagline: "Trading-agent research, hardware pets, and applied ML, with progress declared for each."
+  tagline: "Trading-agent research, hardware pets, and applied ML, grouped by the expertise behind each build."
   contact: "Contact: not set yet. This block stays a placeholder until a public channel is chosen."
 arms:
   live_count: 2
@@ -11,11 +12,33 @@ arms:
 evidence:
   trials_recorded: 15
   gate_week: 1
+
+# Every project and every capability below is grouped under one or more of
+# these topics. Order here is the site's reading order.
+topics:
+  - id: applied-ml
+    name: "Applied ML"
+    blurb: "Training, evaluating, and shipping models on real signals, with baselines kept honest."
+  - id: backend-apis
+    name: "Backend and APIs"
+    blurb: "HTTP services, validation, and domain models built to be tested and reasoned about."
+  - id: embedded-hardware
+    name: "Embedded and hardware"
+    blurb: "Firmware and physical-device builds tracked in public from the first prototype."
+  - id: data-experimentation
+    name: "Data and experimentation"
+    blurb: "Experiment ledgers, sealed holdouts, and statistical analysis that survives review."
+  - id: frontend-tooling
+    name: "Frontend and tooling"
+    blurb: "Static sites, study tools, and build plumbing that make the work legible and repeatable."
+
 projects:
   - slug: data-agent
     repo: wolpatr/data_agent
     status: active
     percent: 65
+    since: "2026-11-10"
+    topics: [applied-ml, data-experimentation, frontend-tooling]
     description: "Systematic crypto-trading research agent: an experiment ledger with sealed holdout discipline,
       a fold-based model pipeline, and two 24/7 dry-run trading arms under gate discipline.
       The public repo carries the framework, docs, and experiment provenance."
@@ -23,22 +46,97 @@ projects:
     repo: wolpatr/lovebird
     status: active
     percent: 40
+    since: "2026-11-02"
+    topics: [embedded-hardware]
     description: "ESP32-S3 tamagotchi-style virtual pets: hardware, firmware, and an open build tracked in public issues."
   - slug: servicenow-ticket-intel
     repo: wolpatr/servicenow-ticket-intel
     status: shipped
     percent: 100
+    since: "2026-09-03"
+    topics: [applied-ml, backend-apis]
     description: "AI-powered ServiceNow ticket intelligence assistant with quality gates, adversarial QA, and retrieval-augmented generation."
   - slug: ai-perception-analysis
     repo: wolpatr/ai-perception-analysis
     status: shipped-resting
     percent: 85
+    since: "2026-08-17"
+    topics: [applied-ml, data-experimentation]
     description: "Statistical analysis of public perception of AI, published for general use. Resting after the shipped release."
   - slug: cnn-glyph-classification
     repo: wolpatr/CNN-Glyph-Classification
     status: resting
     percent: 40
+    since: "2026-09-24"
+    topics: [applied-ml]
     description: "Convolutional neural networks for glyph classification. Resting after the initial training rounds."
+  - slug: pc-claim-intake-api
+    repo: wolpatr/pc-claim-intake-api
+    status: active
+    percent: 60
+    since: "2026-11-18"
+    topics: [backend-apis, frontend-tooling]
+    description: "Learning-project P&C claim-intake REST API in Java: validated endpoints, one shared error shape,
+      JUnit 5 coverage, and an offline study quiz published as a static public page."
+    links:
+      - label: "Try the quiz"
+        url: "https://wolpatr.github.io/pc-claim-intake-api/"
+
+# Capabilities are grouped under the same topics. Each one names its evidence:
+# the declared projects (and through them the scraped language and commit
+# signals) shown on the site.
+capabilities:
+  - slug: model-pipelines
+    topic: applied-ml
+    title: "Model pipelines and evaluation"
+    summary: "Fold-based training runs, held-out evaluation, and model selection with an experiment ledger behind every result."
+    projects: [data-agent, cnn-glyph-classification]
+  - slug: retrieval-assistants
+    topic: applied-ml
+    title: "Retrieval-augmented assistants"
+    summary: "Grounded assistants with quality gates and adversarial QA over messy operational data."
+    projects: [servicenow-ticket-intel]
+  - slug: perception-analysis
+    topic: applied-ml
+    title: "Perception and survey analysis"
+    summary: "Turning raw perception and survey responses into conclusions that survive a second look."
+    projects: [ai-perception-analysis]
+  - slug: rest-intake
+    topic: backend-apis
+    title: "REST intake APIs"
+    summary: "Validated intake endpoints with one error shape, domain-focused tests, and an HTTP layer that stays thin."
+    projects: [pc-claim-intake-api]
+  - slug: service-quality-gates
+    topic: backend-apis
+    title: "Service quality gates"
+    summary: "Services that ship behind retrieval, regression, and adversarial quality gates rather than a single demo."
+    projects: [servicenow-ticket-intel]
+  - slug: device-firmware
+    topic: embedded-hardware
+    title: "Device firmware"
+    summary: "ESP32-S3 firmware and hardware integration, with an open issue trail for a physical product."
+    projects: [lovebird]
+  - slug: experiment-ledgers
+    topic: data-experimentation
+    title: "Experiment ledgers and holdout discipline"
+    summary: "Sealed holdouts, recorded trials, and gate decisions that keep research honest."
+    projects: [data-agent]
+  - slug: applied-statistics
+    topic: data-experimentation
+    title: "Applied statistics"
+    summary: "Analysis published for reuse, with the data and method kept visible."
+    projects: [ai-perception-analysis]
+  - slug: static-study-tools
+    topic: frontend-tooling
+    title: "Static study tools"
+    summary: "No-build HTML, CSS, and JavaScript tools that stay readable, keyboard friendly, and offline."
+    projects: [pc-claim-intake-api]
+  - slug: build-plumbing
+    topic: frontend-tooling
+    title: "Build and deploy plumbing"
+    summary: "Static sites and generated pages wired through a sanitizer gate and a repeatable deploy path."
+    projects: [data-agent]
+
 tail:
   - repo: wolpatr/minirocket
     note: "Fork of MINIROCKET, an almost-deterministic time-series transform."

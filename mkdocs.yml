@@ -8,6 +8,8 @@ strict: true
 
 theme:
   name: material
+  # No remote font requests: the theme falls back to system fonts.
+  font: false
   features:
     - content.code.copy
   palette:
@@ -23,6 +25,9 @@ theme:
 extra_css:
   - stylesheets/portfolio.css
 
+extra_javascript:
+  - javascripts/portfolio.js
+
 markdown_extensions:
   - attr_list
   - md_in_html
@@ -36,5 +41,6 @@ nav:
       - data_agent: projects/data-agent.md
       - lovebird: projects/lovebird.md
       - servicenow-ticket-intel: projects/servicenow-ticket-intel.md
+      - pc-claim-intake-api: projects/pc-claim-intake-api.md
       - ai-perception-analysis: projects/ai-perception-analysis.md
       - CNN-Glyph-Classification: projects/cnn-glyph-classification.md

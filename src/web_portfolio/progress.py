@@ -24,6 +24,7 @@ STATUSES: dict[str, str] = {
 _PERCENT_MIN, _PERCENT_MAX = 0, 100
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _REPO_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
+_URL_RE = re.compile(r"^https://[^\s\"'<>]+$")
 _NOW_HEADING_RE = re.compile(r"^##\s+(\d{4}-\d{2}-\d{2})\s*$")
 
 
@@ -51,6 +52,23 @@ class Evidence:
 
 
 @dataclasses.dataclass(frozen=True)
+class Topic:
+    """One expertise topic every project and capability is grouped under."""
+
+    id: str
+    name: str
+    blurb: str
+
+
+@dataclasses.dataclass(frozen=True)
+class Link:
+    """A public action linked from a project (for example the study quiz)."""
+
+    label: str
+    url: str
+
+
+@dataclasses.dataclass(frozen=True)
 class Project:
     slug: str
     repo: str
@@ -58,6 +76,8 @@ class Project:
     percent: int
     description: str
     since: dt.date | None
+    topics: tuple[str, ...] = ()
+    links: tuple[Link, ...] = ()
 
     @property
     def owner(self) -> str:
@@ -74,6 +94,17 @@ class Project:
     @property
     def repo_url(self) -> str:
         return f"https://github.com/{self.repo}"
+
+
+@dataclasses.dataclass(frozen=True)
+class Capability:
+    """A declared skill, grouped by topic and evidenced by declared projects."""
+
+    slug: str
+    topic: str
+    title: str
+    summary: str
+    projects: tuple[str, ...]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -95,7 +126,9 @@ class Progress:
     site: Site
     arms: ArmsTile
     evidence: Evidence
+    topics: list[Topic]
     projects: list[Project]
+    capabilities: list[Capability]
     tail: list[TailEntry]
 
     @property
@@ -106,6 +139,21 @@ class Progress:
             state = ", ".join(sorted(owners))
             raise ProgressError(f"progress.yaml: all repos must belong to one owner (saw {state})")
         return owners.pop()
+
+    def topic(self, topic_id: str) -> Topic:
+        for topic in self.topics:
+            if topic.id == topic_id:
+                return topic
+        raise ProgressError(f"progress.yaml: unknown topic {topic_id!r}")
+
+    def projects_for_topic(self, topic_id: str) -> list[Project]:
+        return [project for project in self.projects if topic_id in project.topics]
+
+    def capabilities_for_topic(self, topic_id: str) -> list[Capability]:
+        return [capability for capability in self.capabilities if capability.topic == topic_id]
+
+    def capabilities_for_project(self, slug: str) -> list[Capability]:
+        return [capability for capability in self.capabilities if slug in capability.projects]
 
 
 def _fail(origin: str, problems: list[str]) -> None:
@@ -160,17 +208,76 @@ def _require_repo(origin: str, value: Any, where: str) -> str:
     return repo
 
 
-def _parse_project(origin: str, raw: Any) -> Project:
+def _require_slug(origin: str, value: Any, where: str) -> str:
+    slug = _require_str(origin, value, where)
+    if not _SLUG_RE.match(slug):
+        _fail(origin, [f"{where} {slug!r} must be kebab-case (lowercase letters, digits, dashes)"])
+    return slug
+
+
+def _require_str_list(origin: str, value: Any, where: str) -> list[str]:
+    if not isinstance(value, list) or not value:
+        _fail(origin, [f"{where} must be a non-empty list"])
+    items: list[str] = []
+    for item in value:
+        items.append(_require_str(origin, item, where))
+    duplicates = sorted({item for item in items if items.count(item) > 1})
+    if duplicates:
+        _fail(origin, [f"{where}: duplicate value(s) {', '.join(duplicates)}"])
+    return items
+
+
+def _parse_link(origin: str, raw: Any, where: str) -> Link:
+    if not isinstance(raw, dict):
+        raise ProgressError(f"{origin}: invalid content model — {where} must be a mapping")
+    strict = _strict_mapping(origin, raw, where, {"label", "url"})
+    label = _require_str(origin, strict["label"], f"{where} 'label'")
+    url = _require_str(origin, strict["url"], f"{where} 'url'")
+    if not _URL_RE.match(url):
+        _fail(origin, [f"{where} 'url' must be a public https URL (got {url!r})"])
+    return Link(label=label, url=url)
+
+
+def _parse_topic(origin: str, raw: Any) -> Topic:
+    if not isinstance(raw, dict):
+        raise ProgressError(f"{origin}: invalid content model — each topic must be a mapping")
+    strict = _strict_mapping(origin, raw, f"topic '{raw.get('id', '?')}'", {"id", "name", "blurb"})
+    return Topic(
+        id=_require_slug(origin, strict["id"], "topic id"),
+        name=_require_str(origin, strict["name"], "topic name"),
+        blurb=_require_str(origin, strict["blurb"], "topic blurb"),
+    )
+
+
+def _parse_capability(origin: str, raw: Any, topic_ids: set[str]) -> Capability:
+    if not isinstance(raw, dict):
+        raise ProgressError(f"{origin}: invalid content model — each capability must be a mapping")
+    strict = _strict_mapping(
+        origin, raw, f"capability '{raw.get('slug', '?')}'",
+        {"slug", "topic", "title", "summary", "projects"},
+    )
+    slug = _require_slug(origin, strict["slug"], "capability slug")
+    topic = _require_str(origin, strict["topic"], f"capability {slug!r} 'topic'")
+    if topic not in topic_ids:
+        _fail(origin, [f"capability {slug!r} references unknown topic {topic!r}"])
+    return Capability(
+        slug=slug,
+        topic=topic,
+        title=_require_str(origin, strict["title"], f"capability {slug!r} 'title'"),
+        summary=_require_str(origin, strict["summary"], f"capability {slug!r} 'summary'"),
+        projects=tuple(_require_str_list(origin, strict["projects"], f"capability {slug!r} 'projects'")),
+    )
+
+
+def _parse_project(origin: str, raw: Any, topic_ids: set[str]) -> Project:
     if not isinstance(raw, dict):
         raise ProgressError(f"{origin}: invalid content model — each project must be a mapping")
     strict = _strict_mapping(
         origin, raw, f"project '{raw.get('slug', raw.get('repo', '?'))}'",
-        {"slug", "repo", "status", "percent", "description", "since"},
-        required={"slug", "repo", "status", "percent", "description"},
+        {"slug", "repo", "status", "percent", "description", "since", "topics", "links"},
+        required={"slug", "repo", "status", "percent", "description", "topics"},
     )
-    slug = _require_str(origin, strict["slug"], "project slug")
-    if not _SLUG_RE.match(slug):
-        _fail(origin, [f"project slug {slug!r} must be kebab-case (lowercase letters, digits, dashes)"])
+    slug = _require_slug(origin, strict["slug"], "project slug")
     since: dt.date | None = None
     if strict.get("since") is not None:
         since_raw = _require_str(origin, strict["since"], f"project {slug!r} 'since'")
@@ -178,6 +285,17 @@ def _parse_project(origin: str, raw: Any) -> Project:
             since = dt.date.fromisoformat(since_raw)
         except ValueError:
             _fail(origin, [f"project {slug!r} 'since' must be an ISO date YYYY-MM-DD (got {since_raw!r})"])
+    topics = tuple(_require_str_list(origin, strict["topics"], f"project {slug!r} 'topics'"))
+    unknown_topics = sorted(set(topics) - topic_ids)
+    if unknown_topics:
+        _fail(origin, [f"project {slug!r} references unknown topic(s) {', '.join(unknown_topics)}"])
+    links_raw = strict.get("links") or []
+    if not isinstance(links_raw, list):
+        _fail(origin, [f"project {slug!r} 'links' must be a list"])
+    links = tuple(
+        _parse_link(origin, link, f"project {slug!r} link {index + 1}")
+        for index, link in enumerate(links_raw)
+    )
     return Project(
         slug=slug,
         repo=_require_repo(origin, strict["repo"], f"project {slug!r} 'repo'"),
@@ -185,6 +303,8 @@ def _parse_project(origin: str, raw: Any) -> Project:
         percent=_require_percent(origin, strict["percent"], f"project {slug!r} 'percent'"),
         description=_require_str(origin, strict["description"], f"project {slug!r} 'description'"),
         since=since,
+        topics=topics,
+        links=links,
     )
 
 
@@ -215,7 +335,10 @@ def parse_progress_text(text: str, origin: str = "progress.yaml") -> Progress:
         raise ProgressError(f"{origin}: invalid YAML — {exc}") from exc
     if not isinstance(doc, dict):
         raise ProgressError(f"{origin}: top level must be a mapping")
-    top = _strict_mapping(origin, doc, "top level", {"site", "arms", "evidence", "projects", "tail"})
+    top = _strict_mapping(
+        origin, doc, "top level",
+        {"site", "arms", "evidence", "topics", "projects", "capabilities", "tail"},
+    )
 
     site_raw = _strict_mapping(origin, top["site"], "site", {"title", "tagline", "contact"})
     site = Site(
@@ -236,19 +359,54 @@ def parse_progress_text(text: str, origin: str = "progress.yaml") -> Progress:
         _require_int(origin, evidence_raw["gate_week"], "evidence.gate_week"),
     )
 
+    if not isinstance(top["topics"], list) or not top["topics"]:
+        _fail(origin, ["topics must be a non-empty list"])
+    topics = [_parse_topic(origin, raw) for raw in top["topics"]]
+    topic_ids = [topic.id for topic in topics]
+    duplicate_topics = sorted({topic_id for topic_id in topic_ids if topic_ids.count(topic_id) > 1})
+    _fail(origin, [f"topics: duplicate id(s) {', '.join(duplicate_topics)}"] if duplicate_topics else [])
+    known_topics = set(topic_ids)
+
     if not isinstance(top["projects"], list) or not top["projects"]:
         _fail(origin, ["projects must be a non-empty list"])
     projects: list[Project] = []
     slugs: list[str] = []
     for raw in top["projects"]:
-        project = _parse_project(origin, raw)
+        project = _parse_project(origin, raw, known_topics)
         slugs.append(project.slug)
         projects.append(project)
     duplicates = sorted({slug for slug in slugs if slugs.count(slug) > 1})
     _fail(origin, [f"projects: duplicate slug(s) {', '.join(duplicates)}"] if duplicates else [])
 
+    if not isinstance(top["capabilities"], list) or not top["capabilities"]:
+        _fail(origin, ["capabilities must be a non-empty list"])
+    capabilities = [_parse_capability(origin, raw, known_topics) for raw in top["capabilities"]]
+    capability_slugs = [capability.slug for capability in capabilities]
+    duplicate_capabilities = sorted(
+        {slug for slug in capability_slugs if capability_slugs.count(slug) > 1}
+    )
+    _fail(
+        origin,
+        [f"capabilities: duplicate slug(s) {', '.join(duplicate_capabilities)}"]
+        if duplicate_capabilities
+        else [],
+    )
+    known_projects = set(slugs)
+    for capability in capabilities:
+        unknown = sorted(set(capability.projects) - known_projects)
+        if unknown:
+            _fail(origin, [f"capability {capability.slug!r} references unknown project(s) {', '.join(unknown)}"])
+
     tail = _parse_tail(origin, top.get("tail", []))
-    return Progress(site=site, arms=arms, evidence=evidence, projects=projects, tail=tail)
+    return Progress(
+        site=site,
+        arms=arms,
+        evidence=evidence,
+        topics=topics,
+        projects=projects,
+        capabilities=capabilities,
+        tail=tail,
+    )
 
 
 def load_progress(path: Path) -> Progress:
