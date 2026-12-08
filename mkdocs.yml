@@ -1,7 +1,9 @@
 site_name: Patrick Wolf
 site_description: Declared progress + scraped proof signals over the public GitHub projects of wolpatr.
 site_url: https://wolpatr.github.io
-repo_url: https://github.com/wolpatr/wolpatr.github.io
+# No repo_url: Material's repository widget would call the GitHub API at page
+# load, and the public site must make zero third-party requests. GitHub links
+# live in the page content instead.
 # Strict: a drift between mkdocs nav and content/progress.yaml must fail the
 # build, not silently produce pages whose nav does not resolve.
 strict: true
@@ -24,6 +26,7 @@ theme:
 
 extra_css:
   - stylesheets/portfolio.css
+  - stylesheets/editorial.css
 
 extra_javascript:
   - javascripts/portfolio.js

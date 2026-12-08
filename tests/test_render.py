@@ -1,5 +1,14 @@
+import math
+import re
+
 from web_portfolio.progress import parse_now_entries, parse_progress_text
-from web_portfolio.render import render_index, render_project_page
+from web_portfolio.render import (
+    garden_status,
+    render_garden_scene,
+    render_index,
+    render_project_page,
+    tree_geometry,
+)
 
 CONTENT = """
 site:
@@ -143,3 +152,100 @@ def test_declared_text_is_escaped():
     html = render_index(progress, VISUALS, parse_now_entries(NOW))
     assert "<script>alert(1)</script>" not in html
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+
+
+SHIPPED_CONTENT = CONTENT.replace(
+    "    status: active\n    percent: 60", "    status: shipped\n    percent: 100"
+)
+
+
+def test_garden_scene_is_accessible_and_links_every_tree():
+    progress = build()
+    html = render_index(progress, VISUALS, parse_now_entries(NOW))
+    assert 'class="pf-scene"' in html
+    assert '<title id="pf-garden-title"' in html
+    assert '<desc id="pf-garden-desc"' in html
+    assert html.count('class="pf-tree"') == len(progress.projects)
+    names = re.findall(r"view-transition-name: (vt-[a-z0-9-]+)", html)
+    assert names and len(names) == len(progress.projects)
+    assert len(names) == len(set(names)), "view-transition-name must be unique per document"
+    for project in progress.projects:
+        assert f'data-project="{project.slug}"' in html
+        assert f'href="/projects/{project.slug}/"' in html
+        assert f"vt-{project.slug}" in names
+        assert f"{project.repo_name}" in html
+    # The one-link-per-tree names carry status and declared progress in words.
+    assert "percent declared progress" in html
+
+
+def test_shipped_work_reads_hibernating_not_fruiting():
+    progress = parse_progress_text(SHIPPED_CONTENT)
+    index_html = render_index(progress, VISUALS, parse_now_entries(NOW))
+    story_html = render_project_page(progress, progress.projects[1], VISUALS)
+    for html in (index_html, story_html):
+        assert "Hibernating" in html
+        assert "Fruiting" not in html
+    assert garden_status(progress.projects[1]) == "Hibernating"
+    assert "Hibernating, 100 percent declared progress" in index_html
+
+
+def test_fruit_spacing_keeps_fruit_apart_in_the_canopy():
+    progress = parse_progress_text(SHIPPED_CONTENT)
+    count = len(progress.projects)
+    saw_multi = False
+    for index, project in enumerate(progress.projects):
+        geo = tree_geometry(project, index, count)
+        fruits = geo["fruits"]
+        if len(fruits) < 2:
+            continue
+        saw_multi = True
+        for a in range(len(fruits)):
+            for b in range(a + 1, len(fruits)):
+                gap = math.dist(
+                    (fruits[a]["x"], fruits[a]["y"]),
+                    (fruits[b]["x"], fruits[b]["y"]),
+                ) - (fruits[a]["s"] + fruits[b]["s"])
+                assert gap >= 6, f"{project.slug}: fruit {a}/{b} only {gap:.1f}px apart"
+    assert saw_multi
+
+
+def test_gold_fruit_is_reserved_for_shipped_work():
+    growing = build()
+    count = len(growing.projects)
+    for index, project in enumerate(growing.projects):
+        geo = tree_geometry(project, index, count)
+        assert not project.status.startswith("shipped")
+        assert geo["fruits"] == [], f"{project.slug} is growing yet carries gold fruit"
+    shipped = parse_progress_text(SHIPPED_CONTENT)
+    shipped_project = shipped.projects[1]
+    geo = tree_geometry(shipped_project, 1, len(shipped.projects))
+    assert len(geo["fruits"]) == 6
+
+
+def test_index_thumbnail_gold_fruit_follows_shipped_status():
+    for content, visuals in ((CONTENT, VISUALS), (SHIPPED_CONTENT, VISUALS)):
+        progress = parse_progress_text(content)
+        html = render_index(progress, visuals, parse_now_entries(NOW))
+        thumbs = re.findall(r'<div class="pf-thumb">(.*?)</div>', html, re.S)
+        assert len(thumbs) == len(progress.projects)
+        for project, thumb in zip(progress.projects, thumbs):
+            assert ("#e8a33d" in thumb) == project.status.startswith("shipped")
+
+
+def test_garden_geometry_is_deterministic_and_progress_driven():
+    progress = parse_progress_text(SHIPPED_CONTENT)
+    project = progress.projects[1]
+    first = tree_geometry(project, 1, len(progress.projects))
+    second = tree_geometry(project, 1, len(progress.projects))
+    assert first == second
+    assert first["h"] > tree_geometry(progress.projects[0], 0, len(progress.projects))["h"]
+    assert first["canopy"] != tree_geometry(progress.projects[0], 0, len(progress.projects))["canopy"]
+
+
+def test_project_story_hero_shares_one_transition_name():
+    progress = build()
+    project = progress.projects[1]
+    story = render_project_page(progress, project, VISUALS)
+    assert f'view-transition-name: vt-{project.slug}' in story
+    assert story.count("view-transition-name: vt-") == 1
+
