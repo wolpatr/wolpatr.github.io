@@ -64,14 +64,6 @@ def garden_status(project: Project) -> str:
     return GARDEN_STATUS_LABELS.get(project.status, project.status_label)
 
 
-def garden_kind(project: Project) -> str:
-    if project.status.startswith("shipped"):
-        return "hibernating"
-    if project.status == "active":
-        return "growing"
-    return "resting"
-
-
 def fruit_motif(project: Project) -> str:
     if project.slug in _FRUIT_MOTIFS:
         return _FRUIT_MOTIFS[project.slug]

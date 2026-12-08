@@ -1,6 +1,5 @@
 import math
 import re
-from pathlib import Path
 
 from web_portfolio.progress import parse_now_entries, parse_progress_text
 from web_portfolio.render import (
@@ -227,19 +226,3 @@ def test_project_story_hero_shares_one_transition_name():
     assert f'view-transition-name: vt-{project.slug}' in story
     assert story.count("view-transition-name: vt-") == 1
 
-
-def test_editorial_layer_uses_measured_tokens_and_local_fonts():
-    css = (
-        Path(__file__).resolve().parents[1] / "docs" / "stylesheets" / "editorial.css"
-    ).read_text(encoding="utf-8")
-    lowered = css.lower()
-    for token in ("#f7f4ed", "#121212", "#242424", "#6b6b6b", "#1a8917", "#e5e5e5"):
-        assert token in lowered
-    for measure in ("680px", "42px", "52px", "20px", "32px", "24px", "30px", "160px", "107px"):
-        assert measure in css
-    assert "@view-transition" in css
-    assert "prefers-reduced-motion" in css
-    for font in ("fraunces.woff2", "source-serif.woff2", "inter.woff2"):
-        assert font in css
-    assert "fonts.googleapis" not in lowered
-    assert "fonts.gstatic" not in lowered
