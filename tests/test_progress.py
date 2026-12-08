@@ -57,6 +57,17 @@ def parse(text: str):
     return parse_progress_text(text)
 
 
+def _drop_top_level_block(text: str, key: str) -> str:
+    kept: list[str] = []
+    skipping = False
+    for line in text.splitlines(keepends=True):
+        if line.strip() and not line[:1].isspace():
+            skipping = line.startswith(f"{key}:")
+        if not skipping:
+            kept.append(line)
+    return "".join(kept)
+
+
 class TestValidProgress:
     def test_valid_document_round_trips(self):
         p = parse(VALID)
@@ -264,6 +275,7 @@ class TestExpertiseModel:
         assert "https" in str(err.value).lower()
 
     def test_topics_and_capabilities_are_required(self):
-        with pytest.raises(ProgressError) as err:
-            parse(VALID.replace("topics:\n", "unused_topics:\n"))
-        assert "topics" in str(err.value).lower()
+        for key in ("topics", "capabilities"):
+            with pytest.raises(ProgressError) as err:
+                parse(_drop_top_level_block(VALID, key))
+            assert f"missing key(s) {key}" in str(err.value).lower()
