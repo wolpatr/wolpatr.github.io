@@ -3,10 +3,16 @@
 
 :root {
   --pf-bar-track: rgba(0, 0, 0, .07);
+  --pf-action-bg: #4051b5;
+  --pf-action-bg-hover: #33439c;
+  --pf-link: #4051b5;
 }
 
 [data-md-color-scheme="slate"] {
   --pf-bar-track: rgba(255, 255, 255, .12);
+  --pf-action-bg: #4051b5;
+  --pf-action-bg-hover: #5266cc;
+  --pf-link: #9db2ff;
 }
 
 /* Declared progress bar */
@@ -188,4 +194,527 @@
 
 .pf-tail a {
   font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ *
+ * Expertise taxonomy, filters, capability cards and the dated timeline.
+ * All colours come from Material theme variables or topic hues injected
+ * per group, so light and dark schemes both stay correct.
+ * ------------------------------------------------------------------ */
+
+[hidden] {
+  display: none !important;
+}
+
+.pf-lede,
+.pf-section-lede {
+  max-width: 48rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.pf-section-lede {
+  margin-bottom: .9rem;
+}
+
+/* Topic chips */
+.pf-topic-chip {
+  display: inline-block;
+  padding: .12rem .55rem;
+  margin: 0 .25rem .25rem 0;
+  border-radius: 1rem;
+  border: 1px solid hsl(var(--pf-topic-hue, 214) 55% 55% / .45);
+  background: hsl(var(--pf-topic-hue, 214) 70% 96%);
+  color: hsl(var(--pf-topic-hue, 214) 60% 30%);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+[data-md-color-scheme="slate"] .pf-topic-chip {
+  background: hsl(var(--pf-topic-hue, 214) 35% 20%);
+  border-color: hsl(var(--pf-topic-hue, 214) 45% 45% / .6);
+  color: hsl(var(--pf-topic-hue, 214) 70% 80%);
+}
+
+/* Filter controls (revealed only when the local script runs) */
+.pf-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: .4rem 0 1.1rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--md-default-fg-color--lightest, rgba(0, 0, 0, .12));
+  border-radius: 12px;
+  background: var(--md-default-bg-color);
+}
+
+.pf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  min-width: 0;
+}
+
+.pf-filter {
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 600;
+  padding: .3rem .7rem;
+  border-radius: 1rem;
+  border: 1px solid var(--md-default-fg-color--lightest, rgba(0, 0, 0, .18));
+  background: transparent;
+  color: var(--md-default-fg-color);
+  cursor: pointer;
+}
+
+.pf-filter:hover,
+.pf-filter[aria-pressed="true"] {
+  background: hsl(var(--pf-topic-hue, 214) 65% 94%);
+  border-color: hsl(var(--pf-topic-hue, 214) 55% 55% / .7);
+  color: hsl(var(--pf-topic-hue, 214) 60% 28%);
+}
+
+[data-md-color-scheme="slate"] .pf-filter:hover,
+[data-md-color-scheme="slate"] .pf-filter[aria-pressed="true"] {
+  background: hsl(var(--pf-topic-hue, 214) 35% 22%);
+  color: hsl(var(--pf-topic-hue, 214) 70% 82%);
+}
+
+.pf-filter-quiet {
+  --pf-topic-hue: 214;
+  border-style: dashed;
+}
+
+.pf-control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  align-items: center;
+}
+
+.pf-filter-status {
+  font-size: .78rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Group headers */
+.pf-project-groups,
+.pf-cap-groups {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.pf-topic-group {
+  min-width: 0;
+  padding: .3rem 0 .2rem;
+  border-left: 3px solid hsl(var(--pf-topic-hue, 214) 55% 55% / .45);
+  padding-left: .9rem;
+}
+
+.pf-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .8rem;
+  margin-bottom: .7rem;
+}
+
+.pf-group-head h3 {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.pf-topic-dot {
+  width: .65rem;
+  height: .65rem;
+  border-radius: 50%;
+  background: hsl(var(--pf-topic-hue, 214) 60% 50%);
+  flex: none;
+}
+
+.pf-group-blurb {
+  margin: 0;
+  flex: 1 1 220px;
+  min-width: 0;
+  font-size: .85rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.pf-group-count {
+  font-size: .74rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Project cards */
+.pf-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: .7rem;
+  align-items: start;
+}
+
+.pf-project-grid .pf-project {
+  margin-bottom: 0;
+}
+
+.pf-project {
+  border: 1px solid var(--md-default-fg-color--lightest, rgba(0, 0, 0, .12));
+  border-radius: 12px;
+  background: var(--md-default-bg-color);
+  overflow: hidden;
+}
+
+.pf-project:hover {
+  border-color: hsl(var(--pf-topic-hue, 214) 55% 55% / .55);
+}
+
+/* Reset Material's default details/admonition chrome: the card owns the look. */
+.md-typeset .pf-project-details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.md-typeset .pf-project-details > summary {
+  list-style: none;
+  cursor: pointer;
+  margin: 0;
+  padding: .85rem 1rem .6rem;
+  border: 0;
+  background: transparent;
+}
+
+.md-typeset .pf-project-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.md-typeset .pf-project-details > summary::marker {
+  content: "";
+}
+
+/* Material draws its own summary icon and chevron; our card has a text toggle. */
+.md-typeset .pf-project-details > summary::before,
+.md-typeset .pf-project-details > summary::after {
+  content: none;
+  display: none;
+}
+
+.pf-project-summary {
+  display: block;
+}
+
+.pf-project-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.pf-project-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.pf-project-topics {
+  display: block;
+  margin: .3rem 0 .4rem;
+}
+
+.pf-project-desc {
+  display: block;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+.pf-project-meta {
+  display: block;
+  margin-top: .45rem;
+  font-size: .76rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .pf-project-toggle {
+  display: inline-block;
+  margin-top: .35rem;
+  font-size: .76rem;
+  font-weight: 600;
+  color: var(--pf-link);
+}
+
+.pf-project-toggle::after {
+  content: "Show proof signals +";
+}
+
+.pf-project-details[open] .pf-project-toggle::after {
+  content: "Hide proof signals −";
+}
+
+.pf-project-body {
+  padding: .2rem 1rem 1rem;
+  border-top: 1px dashed var(--md-default-fg-color--lightest, rgba(0, 0, 0, .14));
+}
+
+.pf-project-signals {
+  font-size: .84rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.pf-project-signals p {
+  margin: .25rem 0;
+}
+
+.pf-project-actions {
+  padding: .1rem 1rem .85rem;
+}
+
+.pf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+}
+
+.pf-action {
+  display: inline-block;
+  padding: .32rem .8rem;
+  border-radius: 1rem;
+  background: var(--pf-action-bg);
+  color: #fff !important;
+  font-size: .8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pf-action:hover {
+  background: var(--pf-action-bg-hover);
+}
+
+.pf-action-quiet {
+  background: transparent;
+  color: var(--pf-link) !important;
+  border: 1px solid var(--pf-link);
+}
+
+.pf-action-quiet:hover {
+  background: var(--pf-bar-track);
+}
+
+/* Capability view */
+.pf-cap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: .8rem;
+}
+
+.pf-capability {
+  padding: .9rem 1rem;
+  border: 1px solid var(--md-default-fg-color--lightest, rgba(0, 0, 0, .12));
+  border-radius: 12px;
+  background: var(--md-default-bg-color);
+  border-top: 3px solid hsl(var(--pf-topic-hue, 214) 55% 55% / .65);
+}
+
+.pf-capability h4 {
+  margin: 0 0 .35rem;
+  font-size: .98rem;
+}
+
+.pf-capability-summary {
+  margin: 0 0 .6rem;
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.pf-capability-evidence {
+  font-size: .78rem;
+  color: var(--md-default-fg-color--light);
+  border-top: 1px dashed var(--md-default-fg-color--lightest, rgba(0, 0, 0, .14));
+  padding-top: .5rem;
+}
+
+.pf-evidence-label {
+  display: inline-block;
+  margin-right: .3rem;
+  padding: .05rem .4rem;
+  border-radius: .5rem;
+  background: var(--pf-bar-track);
+  color: var(--md-default-fg-color);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.pf-evidence-signals {
+  margin: .35rem 0 0;
+}
+
+.pf-capability-list li {
+  margin-bottom: .45rem;
+}
+
+.pf-capability-topic {
+  display: inline-block;
+  margin-left: .3rem;
+  font-size: .72rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Timeline */
+.pf-timeline {
+  margin: 0 0 1.2rem;
+}
+
+.pf-timeline-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+  margin-bottom: .8rem;
+}
+
+.pf-timeline-dates {
+  display: flex;
+  gap: .35rem;
+  overflow-x: auto;
+  padding: .2rem;
+  max-width: 100%;
+  scrollbar-width: thin;
+}
+
+.pf-timeline-date {
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: .25rem .6rem;
+  border-radius: 1rem;
+  border: 1px solid var(--md-default-fg-color--lightest, rgba(0, 0, 0, .18));
+  background: transparent;
+  color: var(--md-default-fg-color);
+  cursor: pointer;
+}
+
+.pf-timeline-date.is-current,
+.pf-timeline-date:hover {
+  background: var(--pf-action-bg);
+  border-color: var(--pf-action-bg);
+  color: #fff;
+}
+
+.pf-timeline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.2rem;
+  border-left: 2px solid var(--md-default-fg-color--lightest, rgba(0, 0, 0, .16));
+}
+
+.pf-timeline-entry {
+  position: relative;
+  margin: 0 0 1rem;
+}
+
+.pf-timeline-dot {
+  position: absolute;
+  left: -1.58rem;
+  top: .45rem;
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: var(--md-default-bg-color);
+  border: 2px solid var(--pf-link);
+}
+
+.pf-timeline-card {
+  padding: .7rem .9rem;
+  border: 1px solid var(--md-default-fg-color--lightest, rgba(0, 0, 0, .12));
+  border-radius: 10px;
+  background: var(--md-default-bg-color);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.pf-timeline-entry.is-current .pf-timeline-card {
+  border-color: var(--pf-link);
+  box-shadow: 0 0 0 2px hsl(214 80% 55% / .18);
+}
+
+.pf-timeline-card h3 {
+  margin: 0 0 .35rem;
+  font-size: .92rem;
+}
+
+.pf-timeline-card p,
+.pf-timeline-card li {
+  font-size: .86rem;
+  line-height: 1.55;
+}
+
+.pf-timeline-card p {
+  margin: .3rem 0;
+}
+
+.pf-timeline-card ul {
+  margin: .3rem 0;
+  padding-left: 1.1rem;
+}
+
+/* Keyboard focus */
+.pf-filter:focus-visible,
+.pf-timeline-date:focus-visible,
+.pf-action:focus-visible,
+.pf-project-details > summary:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color, #526cfe);
+  outline-offset: 2px;
+}
+
+/* Narrow screens */
+@media screen and (max-width: 480px) {
+  .pf-topic-group {
+    padding-left: .65rem;
+    border-left-width: 2px;
+  }
+
+  .pf-controls {
+    padding: .55rem .6rem;
+  }
+
+  .pf-group-blurb {
+    flex-basis: 100%;
+  }
+
+  .pf-project-details > summary,
+  .pf-project-body,
+  .pf-project-actions {
+    padding-left: .75rem;
+    padding-right: .75rem;
+  }
+
+  .pf-timeline-list {
+    padding-left: .9rem;
+  }
+
+  .pf-timeline-dot {
+    left: -1.3rem;
+  }
+
+  .pf-lang {
+    grid-template-columns: 6rem 1fr 5.2rem;
+    gap: .35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-timeline-card {
+    transition: none;
+  }
 }
