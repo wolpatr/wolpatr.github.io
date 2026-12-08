@@ -1,5 +1,15 @@
+import math
+import re
+from pathlib import Path
+
 from web_portfolio.progress import parse_now_entries, parse_progress_text
-from web_portfolio.render import render_index, render_project_page
+from web_portfolio.render import (
+    garden_status,
+    render_garden_scene,
+    render_index,
+    render_project_page,
+    tree_geometry,
+)
 
 CONTENT = """
 site:
@@ -143,3 +153,93 @@ def test_declared_text_is_escaped():
     html = render_index(progress, VISUALS, parse_now_entries(NOW))
     assert "<script>alert(1)</script>" not in html
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+
+
+SHIPPED_CONTENT = CONTENT.replace(
+    "    status: active\n    percent: 60", "    status: shipped\n    percent: 100"
+)
+
+
+def test_garden_scene_is_accessible_and_links_every_tree():
+    progress = build()
+    html = render_index(progress, VISUALS, parse_now_entries(NOW))
+    assert 'class="pf-scene"' in html
+    assert '<title id="pf-garden-title"' in html
+    assert '<desc id="pf-garden-desc"' in html
+    assert html.count('class="pf-tree"') == len(progress.projects)
+    names = re.findall(r"view-transition-name: (vt-[a-z0-9-]+)", html)
+    assert names and len(names) == len(progress.projects)
+    assert len(names) == len(set(names)), "view-transition-name must be unique per document"
+    for project in progress.projects:
+        assert f'data-project="{project.slug}"' in html
+        assert f'href="/projects/{project.slug}/"' in html
+        assert f"vt-{project.slug}" in names
+        assert f"{project.repo_name}" in html
+    # The one-link-per-tree names carry status and declared progress in words.
+    assert "percent declared progress" in html
+
+
+def test_shipped_work_reads_hibernating_not_fruiting():
+    progress = parse_progress_text(SHIPPED_CONTENT)
+    index_html = render_index(progress, VISUALS, parse_now_entries(NOW))
+    story_html = render_project_page(progress, progress.projects[1], VISUALS)
+    for html in (index_html, story_html):
+        assert "Hibernating" in html
+        assert "Fruiting" not in html
+    assert garden_status(progress.projects[1]) == "Hibernating"
+    assert "Hibernating, 100 percent declared progress" in index_html
+
+
+def test_fruit_spacing_keeps_fruit_apart_in_the_canopy():
+    progress = parse_progress_text(SHIPPED_CONTENT)
+    count = len(progress.projects)
+    saw_multi = False
+    for index, project in enumerate(progress.projects):
+        geo = tree_geometry(project, index, count)
+        fruits = geo["fruits"]
+        if len(fruits) < 2:
+            continue
+        saw_multi = True
+        for a in range(len(fruits)):
+            for b in range(a + 1, len(fruits)):
+                gap = math.dist(
+                    (fruits[a]["x"], fruits[a]["y"]),
+                    (fruits[b]["x"], fruits[b]["y"]),
+                ) - (fruits[a]["s"] + fruits[b]["s"])
+                assert gap >= 6, f"{project.slug}: fruit {a}/{b} only {gap:.1f}px apart"
+    assert saw_multi
+
+
+def test_garden_geometry_is_deterministic_and_progress_driven():
+    progress = parse_progress_text(SHIPPED_CONTENT)
+    project = progress.projects[1]
+    first = tree_geometry(project, 1, len(progress.projects))
+    second = tree_geometry(project, 1, len(progress.projects))
+    assert first == second
+    assert first["h"] > tree_geometry(progress.projects[0], 0, len(progress.projects))["h"]
+    assert first["canopy"] != tree_geometry(progress.projects[0], 0, len(progress.projects))["canopy"]
+
+
+def test_project_story_hero_shares_one_transition_name():
+    progress = build()
+    project = progress.projects[1]
+    story = render_project_page(progress, project, VISUALS)
+    assert f'view-transition-name: vt-{project.slug}' in story
+    assert story.count("view-transition-name: vt-") == 1
+
+
+def test_editorial_layer_uses_measured_tokens_and_local_fonts():
+    css = (
+        Path(__file__).resolve().parents[1] / "docs" / "stylesheets" / "editorial.css"
+    ).read_text(encoding="utf-8")
+    lowered = css.lower()
+    for token in ("#f7f4ed", "#121212", "#242424", "#6b6b6b", "#1a8917", "#e5e5e5"):
+        assert token in lowered
+    for measure in ("680px", "42px", "52px", "20px", "32px", "24px", "30px", "160px", "107px"):
+        assert measure in css
+    assert "@view-transition" in css
+    assert "prefers-reduced-motion" in css
+    for font in ("fraunces.woff2", "source-serif.woff2", "inter.woff2"):
+        assert font in css
+    assert "fonts.googleapis" not in lowered
+    assert "fonts.gstatic" not in lowered
