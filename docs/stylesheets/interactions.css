@@ -130,7 +130,7 @@
   opacity: .82;
 }
 
-.pf-pill {
+.md-typeset .pf-pill {
   transition: transform var(--pf-t-lift), background-color var(--pf-t-color),
     border-color var(--pf-t-color), color var(--pf-t-color);
 }
@@ -180,8 +180,8 @@
   transition: color var(--pf-t-color);
 }
 
-.pf-action,
-.pf-action-quiet {
+.md-typeset .pf-action,
+.md-typeset .pf-action-quiet {
   transition: transform var(--pf-t-lift), background-color var(--pf-t-color),
     border-color var(--pf-t-color), color var(--pf-t-color);
 }
