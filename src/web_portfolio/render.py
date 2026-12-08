@@ -141,12 +141,7 @@ def tree_geometry(project: Project, index: int, count: int) -> dict:
             }
         )
 
-    if project.status.startswith("shipped"):
-        fruit_count = 6
-    elif project.status == "active":
-        fruit_count = 0 if project.percent < 40 else (1 if project.percent < 55 else 2)
-    else:
-        fruit_count = 0
+    fruit_count = 6 if project.status.startswith("shipped") else 0
 
     fruits: list[dict] = []
     ring = cr * 0.54
@@ -406,7 +401,11 @@ def _thumb_svg(project: Project) -> str:
     accent = _CANOPY["active"] if project.status == "active" else (
         _CANOPY["shipped"] if project.status.startswith("shipped") else _CANOPY["resting"]
     )
-    motif = _fruit_shape(fruit_motif(project), 80.0, 60.0, 6.0, _GOLD)
+    motif = (
+        _fruit_shape(fruit_motif(project), 80.0, 60.0, 6.0, _GOLD)
+        if project.status.startswith("shipped")
+        else ""
+    )
     return (
         '<svg viewBox="0 0 160 107" aria-hidden="true" focusable="false">'
         f'<rect width="160" height="107" rx="6" fill="{accent}" opacity=".12"/>'

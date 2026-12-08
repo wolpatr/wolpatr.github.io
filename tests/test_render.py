@@ -209,6 +209,29 @@ def test_fruit_spacing_keeps_fruit_apart_in_the_canopy():
     assert saw_multi
 
 
+def test_gold_fruit_is_reserved_for_shipped_work():
+    growing = build()
+    count = len(growing.projects)
+    for index, project in enumerate(growing.projects):
+        geo = tree_geometry(project, index, count)
+        assert not project.status.startswith("shipped")
+        assert geo["fruits"] == [], f"{project.slug} is growing yet carries gold fruit"
+    shipped = parse_progress_text(SHIPPED_CONTENT)
+    shipped_project = shipped.projects[1]
+    geo = tree_geometry(shipped_project, 1, len(shipped.projects))
+    assert len(geo["fruits"]) == 6
+
+
+def test_index_thumbnail_gold_fruit_follows_shipped_status():
+    for content, visuals in ((CONTENT, VISUALS), (SHIPPED_CONTENT, VISUALS)):
+        progress = parse_progress_text(content)
+        html = render_index(progress, visuals, parse_now_entries(NOW))
+        thumbs = re.findall(r'<div class="pf-thumb">(.*?)</div>', html, re.S)
+        assert len(thumbs) == len(progress.projects)
+        for project, thumb in zip(progress.projects, thumbs):
+            assert ("#e8a33d" in thumb) == project.status.startswith("shipped")
+
+
 def test_garden_geometry_is_deterministic_and_progress_driven():
     progress = parse_progress_text(SHIPPED_CONTENT)
     project = progress.projects[1]
