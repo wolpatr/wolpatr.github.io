@@ -197,6 +197,18 @@ def test_garden_scene_is_accessible_and_links_every_tree():
     assert "percent declared progress" in html
 
 
+def test_home_page_carries_a_garden_backdrop_with_two_ducks():
+    progress = build()
+    html = render_index(progress, VISUALS, parse_now_entries(NOW))
+    backdrop = re.search(
+        r'<div class="pf-backdrop" aria-hidden="true">.*?</div>', html, re.S
+    )
+    assert backdrop, "home page must render a decorative page-wide backdrop"
+    assert 'class="pf-backdrop-hills"' in backdrop.group(0)
+    assert 'class="pf-backdrop-pond"' in backdrop.group(0)
+    assert html.count('class="pf-duck"') == 2, "the backdrop must hold exactly two ducks"
+
+
 def test_shipped_work_reads_hibernating_not_fruiting():
     progress = parse_progress_text(SHIPPED_CONTENT)
     index_html = render_index(progress, VISUALS, parse_now_entries(NOW))

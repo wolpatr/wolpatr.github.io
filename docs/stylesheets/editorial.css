@@ -59,6 +59,12 @@
   --pf-ground-2: #9fbe7f;
   --pf-sun: #f2e3bf;
   --pf-sun-ring: #e7d3a8;
+  --pf-pond-1: #b7d3cf;
+  --pf-pond-2: #8fb7b0;
+  --pf-duck: #fbf8f0;
+  --pf-duck-wing: #dfd4bd;
+  --pf-duck-beak: #e8a33d;
+  --pf-duck-ink: #5a5340;
   --pf-shadow: 0 1px 2px rgba(36, 36, 36, .04), 0 12px 32px -18px rgba(36, 36, 36, .22);
   --pf-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --pf-body: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
@@ -94,6 +100,12 @@
   --pf-ground-2: #27391e;
   --pf-sun: #d8c9a4;
   --pf-sun-ring: #5a5340;
+  --pf-pond-1: #24413c;
+  --pf-pond-2: #315852;
+  --pf-duck: #e8e5df;
+  --pf-duck-wing: #bdb7a8;
+  --pf-duck-beak: #e8b35d;
+  --pf-duck-ink: #2a2a26;
   --pf-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -20px rgba(0, 0, 0, .7);
 }
 
@@ -212,10 +224,71 @@ body:has(.pf-story) .md-header__button[for="__drawer"] {
   color: var(--pf-ink);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
 }
 
 .pf-home-body {
   min-width: 0;
+}
+
+/* Page-wide garden backdrop: the same sky, hills and ground as the framed
+ * scene, carried behind every section. It is decorative and purely CSS/SVG. */
+.pf-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      900px 440px at 80% -6%,
+      color-mix(in srgb, var(--pf-sun) 45%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      var(--pf-paper-3) 0%,
+      var(--pf-sage-2) 9%,
+      var(--pf-paper) 26%,
+      var(--pf-paper) 72%,
+      var(--pf-sage-2) 90%,
+      var(--pf-sage) 100%
+    );
+}
+
+.pf-backdrop-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(150px, 16vw, 240px);
+  display: block;
+}
+
+.pf-backdrop-pond {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(46px, 6vw, 78px);
+  width: clamp(150px, 17vw, 230px);
+  height: auto;
+  transform: translateX(-50%);
+  display: block;
+}
+
+.pf-duck {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pf-bob 6.5s ease-in-out infinite alternate;
+}
+.pf-duck:last-of-type {
+  animation-duration: 8s;
+  animation-delay: -2.5s;
+}
+@keyframes pf-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.6px); }
 }
 
 /* Section rail: anchored jump links for the home page's own sections. Hidden
@@ -1079,10 +1152,10 @@ body:has(.pf-story) .md-header__button[for="__drawer"] {
 .pf-contact {
   font-family: var(--pf-ui);
   font-size: 13px;
-  color: var(--pf-ink-2);
+  color: var(--pf-ink);
   max-width: 860px;
   margin: 0 auto;
-  padding: 0 24px 40px;
+  padding: 0 24px clamp(170px, 18vw, 270px);
 }
 
 /* ---------- the story / reading page ---------- */
@@ -1397,7 +1470,8 @@ body:has(.pf-story) .md-header__button[for="__drawer"] {
   }
   .pf-tree,
   .pf-canopy,
-  .pf-firefly {
+  .pf-firefly,
+  .pf-duck {
     animation: none !important;
   }
   ::view-transition-group(*),

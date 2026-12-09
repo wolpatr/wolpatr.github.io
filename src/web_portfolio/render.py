@@ -768,6 +768,55 @@ def _timeline(now_entries: list[NowEntry]) -> str:
 _FRONT_MATTER = "---\nhide:\n  - navigation\n  - toc\n"
 
 
+def render_page_backdrop() -> str:
+    """Decorative garden backdrop that spans the whole home page.
+
+    The hero scene keeps its own framed art; this layer carries the same sky,
+    hills and ground tones behind every section, and closes the page with a
+    small pond where two ducks float. Everything here is decorative, static
+    markup, so the page reads the same without JavaScript.
+    """
+    return (
+        '<div class="pf-backdrop" aria-hidden="true">'
+        '<svg class="pf-backdrop-hills" viewBox="0 0 1200 220" '
+        'preserveAspectRatio="none" focusable="false">'
+        '<path d="M0 92 C170 66 330 86 500 82 C680 78 820 56 1000 64 '
+        'C1090 68 1150 80 1200 74 V220 H0 Z" fill="var(--pf-hill-back-2)"/>'
+        '<path d="M0 132 C170 110 330 126 490 130 C660 134 800 106 980 114 '
+        'C1090 118 1150 130 1200 126 V220 H0 Z" fill="var(--pf-hill-mid-2)"/>'
+        '<path d="M0 166 C190 148 360 164 540 168 C720 172 880 150 1040 156 '
+        'C1120 159 1170 166 1200 164 V220 H0 Z" fill="var(--pf-ground-2)"/>'
+        "</svg>"
+        '<svg class="pf-backdrop-pond" viewBox="0 0 220 100" focusable="false">'
+        '<g stroke="var(--pf-pond-2)" stroke-width="1.4" fill="none" opacity=".7">'
+        '<path d="M18 78 q8 -16 16 0"/><path d="M196 80 q7 -14 14 0"/></g>'
+        '<ellipse cx="110" cy="74" rx="90" ry="17" fill="var(--pf-pond-1)"/>'
+        '<ellipse cx="110" cy="74" rx="68" ry="10" fill="var(--pf-pond-2)" opacity=".5"/>'
+        '<g stroke="var(--pf-pond-2)" stroke-width="1.2" fill="none" opacity=".8">'
+        '<path d="M52 82 q10 -4 20 0"/><path d="M150 84 q9 -4 18 0"/></g>'
+        '<g class="pf-duck">'
+        '<path d="M78 58 L64 52 L74 64 Z" fill="var(--pf-duck)"/>'
+        '<ellipse cx="92" cy="62" rx="18" ry="10" fill="var(--pf-duck)"/>'
+        '<path d="M86 60 q8 -5 16 1" stroke="var(--pf-duck-wing)" stroke-width="2.4" '
+        'fill="none" stroke-linecap="round"/>'
+        '<circle cx="111" cy="49" r="7.5" fill="var(--pf-duck)"/>'
+        '<path d="M118 47 L128 50 L118 54 Z" fill="var(--pf-duck-beak)"/>'
+        '<circle cx="113" cy="47" r="1.3" fill="var(--pf-duck-ink)"/>'
+        "</g>"
+        '<g class="pf-duck">'
+        '<path d="M150 64 L164 59 L153 69 Z" fill="var(--pf-duck)"/>'
+        '<ellipse cx="137" cy="67" rx="14" ry="8" fill="var(--pf-duck)"/>'
+        '<path d="M131 65 q-7 -4 -13 0" stroke="var(--pf-duck-wing)" stroke-width="2" '
+        'fill="none" stroke-linecap="round"/>'
+        '<circle cx="126" cy="57" r="6" fill="var(--pf-duck)"/>'
+        '<path d="M120 55 L112 58 L120 61 Z" fill="var(--pf-duck-beak)"/>'
+        '<circle cx="124" cy="55" r="1.1" fill="var(--pf-duck-ink)"/>'
+        "</g>"
+        "</svg>"
+        "</div>"
+    )
+
+
 def render_index(progress: Progress, visuals: Mapping, now_entries: list[NowEntry]) -> str:
     project_groups = "".join(
         _topic_group(progress, topic, progress.projects_for_topic(topic.id), visuals)
@@ -815,6 +864,7 @@ def render_index(progress: Progress, visuals: Mapping, now_entries: list[NowEntr
         _FRONT_MATTER + 'title: "The garden"\n---',
         "",
         '<div class="pf-home">',
+        render_page_backdrop(),
         rail,
         '<div class="pf-home-body">',
         hero,
