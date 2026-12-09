@@ -16,7 +16,7 @@ no credentials, no private data (the sanitizer gate refuses to build on it).
 | `docs/now.md` | Hand-written dated "Now" entries, latest first (`## YYYY-MM-DD`); the site timeline is built from these. |
 | `docs/index.md`, `docs/projects/*.md` | Generated at build time (gitignored) from the above. |
 | `docs/stylesheets/portfolio.css` | Hand-written once: bars, chips, tiles, topic groups, filters, timeline. |
-| `docs/stylesheets/editorial.css` | Hand-written once: the editorial garden home (tree scene, flat index) and the Medium-style per-project story pages. |
+| `docs/stylesheets/editorial.css` | Hand-written once: the editorial garden home (tree scene, flat index, section rail) and the Medium-style per-project story pages. |
 | `docs/stylesheets/interactions.css` | Hand-written once: the interaction layer for every control (hover, focus-visible, pressed, selected, disabled), with restrained 150–200 ms state changes and a reduced-motion path. |
 | `docs/javascripts/portfolio.js` | Local static enhancement (no CDN, no bundler): topic filters, expandable project cards, capability filter, timeline navigator. Content stays readable without it. |
 | `PC-CLAIM-QUIZ-SETUP.md` | Manual publishing notes for the pc-claim study quiz linked from that project. |
