@@ -117,6 +117,25 @@ def test_index_groups_projects_and_capabilities_by_topic():
     assert html.count('data-slug="data-agent"') == 2
 
 
+def test_index_rail_links_every_home_section():
+    progress = build()
+    html = render_index(progress, VISUALS, parse_now_entries(NOW))
+    rail = re.search(r'<nav class="pf-rail".*?</nav>', html, re.S)
+    assert rail, "home page must render a section rail nav"
+    assert 'aria-label="On this page"' in rail.group(0)
+    targets = re.findall(r'href="#([\w-]+)"', rail.group(0))
+    assert targets == [
+        "index",
+        "now",
+        "capabilities",
+        "projects",
+        "timeline",
+        "honest-tail",
+    ]
+    for target in targets:
+        assert f'id="{target}"' in html, f"rail target #{target} has no anchor id"
+
+
 def test_index_renders_a_readable_timeline_without_javascript():
     progress = build()
     html = render_index(progress, VISUALS, parse_now_entries(NOW))

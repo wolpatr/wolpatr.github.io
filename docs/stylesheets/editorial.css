@@ -210,6 +210,79 @@ body:has(.pf-story) .md-header__button[for="__drawer"] {
 .pf-home {
   font-family: var(--pf-ui);
   color: var(--pf-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pf-home-body {
+  min-width: 0;
+}
+
+/* Section rail: anchored jump links for the home page's own sections. Hidden
+ * until there is room on the left, so it never crowds content or the theme. */
+.pf-rail {
+  display: none;
+}
+
+.pf-rail-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--pf-ink-3);
+  margin: 0 0 12px;
+}
+
+.pf-rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--pf-rule-warm);
+}
+
+.pf-rail-list li {
+  margin: 0;
+}
+
+.pf-rail-list a {
+  display: block;
+  padding: 6px 0 6px 14px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--pf-ink-2);
+}
+
+.pf-rail-list a:hover,
+.pf-rail-list a:focus-visible {
+  color: var(--pf-green-deep);
+  border-left-color: var(--pf-green);
+  text-decoration: none;
+}
+
+.pf-home :is(#index, #now, #capabilities, #projects, #timeline, #honest-tail) {
+  scroll-margin-top: 5.75rem;
+}
+
+@media (min-width: 1300px) {
+  .md-main__inner:has(.pf-home) {
+    max-width: min(calc(var(--pf-max) + 196px), 96vw);
+  }
+  .pf-home {
+    grid-template-columns: 168px minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+  .pf-rail {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    top: 5.5rem;
+    padding-top: clamp(28px, 5vw, 64px);
+  }
 }
 
 .pf-hero {

@@ -785,6 +785,18 @@ def render_index(progress: Progress, visuals: Mapping, now_entries: list[NowEntr
         " Resting, not abandoned</div>"
         "</div></aside>"
     )
+    rail = (
+        '<nav class="pf-rail" aria-label="On this page">'
+        '<p class="pf-rail-title">On this page</p>'
+        '<ol class="pf-rail-list">'
+        '<li><a href="#index">The garden index</a></li>'
+        '<li><a href="#now">Now</a></li>'
+        '<li><a href="#capabilities">Capabilities by expertise</a></li>'
+        '<li><a href="#projects">Projects by expertise</a></li>'
+        '<li><a href="#timeline">Timeline</a></li>'
+        '<li><a href="#honest-tail">The honest tail</a></li>'
+        "</ol></nav>"
+    )
     hero = (
         '<section class="pf-hero">'
         '<div class="pf-hero-copy">'
@@ -803,29 +815,31 @@ def render_index(progress: Progress, visuals: Mapping, now_entries: list[NowEntr
         _FRONT_MATTER + 'title: "The garden"\n---',
         "",
         '<div class="pf-home">',
+        rail,
+        '<div class="pf-home-body">',
         hero,
         render_garden_scene(progress),
         render_garden_index(progress, visuals),
         _now_strip(now_entries),
         '<div class="pf-index">',
         '<div class="pf-section-head">'
-        "<h2>Capabilities by expertise</h2>"
+        '<h2 id="capabilities">Capabilities by expertise</h2>'
         "<p>What I can do, grouped by topic. Each capability names the projects "
         "and the scraped commit and language signals that back it.</p></div>",
         _filter_controls(progress, "cap", label="Filter capabilities by expertise topic"),
         f'<div class="pf-cap-groups" data-pf-cap-groups>{capability_groups}</div>',
         '<div class="pf-section-head">'
-        "<h2>Projects by expertise</h2>"
+        '<h2 id="projects">Projects by expertise</h2>'
         "<p>The same topics, now as the work itself. A project appears under every "
         "topic it belongs to, so filtering always lands on a matching group.</p></div>",
         _filter_controls(progress, "project", label="Filter projects by expertise topic", expand=True),
         f'<div class="pf-project-groups" data-pf-project-groups>{project_groups}</div>',
         '<div class="pf-section-head">'
-        "<h2>Timeline</h2>"
+        '<h2 id="timeline">Timeline</h2>'
         "<p>Dated entries from the public Now log, newest first.</p></div>",
         _timeline(now_entries),
         '<div class="pf-section-head">'
-        "<h2>The honest tail</h2>"
+        '<h2 id="honest-tail">The honest tail</h2>'
         "<p>Public repositories that are not curated projects, kept in the open.</p></div>",
         '<ul class="pf-tail">'
         + "".join(
@@ -835,6 +849,7 @@ def render_index(progress: Progress, visuals: Mapping, now_entries: list[NowEntr
         + "</ul>",
         "</div>",
         f'<p class="pf-contact">{esc(progress.site.contact)}</p>',
+        "</div>",
         "</div>",
         "",
     ]
